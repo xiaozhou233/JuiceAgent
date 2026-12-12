@@ -7,7 +7,7 @@
 #include <JuiceAgent/Logger.hpp>
 #include <JuiceAgent/JuiceAgent-API-1.4.1+build.1.hpp>
 
-int JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti) {
+bool JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti) {
     // Extract JuiceAgent API to temp file
     std::string hash =
         JuiceAgent::Resource::juiceagent_api_bytes_sha256;
@@ -22,7 +22,12 @@ int JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti) {
             JuiceAgent::Resource::juiceagent_api_bytes_len,
             file_name
         );
-    
+
+    if (juiceagent_api_path.empty()) {
+        spdlog::error("Failed to write the embedded JuiceAgent API jar to a temporary file!");
+        return false;
+    }
+
     // Debug
     spdlog::debug("JuiceAgent API path: {}", juiceagent_api_path);
     spdlog::debug("JuiceAgent API size: {}", JuiceAgent::Resource::juiceagent_api_bytes_len);
@@ -40,7 +45,7 @@ int JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti) {
     return true;
 }
 
-int JuiceAgent::Loader::load_custom(jvmtiEnv* jvmti, const char* jar_path) {
+bool JuiceAgent::Loader::load_custom(jvmtiEnv* jvmti, const char* jar_path) {
     spdlog::info("Loading custom jar: {}", jar_path);
 
     jvmtiError status = jvmti->AddToSystemClassLoaderSearch(jar_path);

@@ -14,22 +14,22 @@ namespace JuiceAgent {
         return instance;
     }
 
-    bool Agent::preload(JavaVM* jvm, JNIEnv* env, jvmtiEnv* jvmti, std::string& runtime_dir) {
+    bool Agent::preload(JavaVM* jvm, JNIEnv* env, jvmtiEnv* jvmti, const std::string& runtime_dir) {
         // Check if the agent is already loaded
         if(Agent::getInstance().isLoaded()) {
             spdlog::warn("[JuiceAgent] Agent already loaded! Loading again will cause problems!");
         }
 
         // Environment check
-        if(!jvm || jvm==nullptr) {
+        if(!jvm) {
             spdlog::error("[JuiceAgent] No JVM found!");
             return false;
         }
-        if(!env || env==nullptr) {
+        if(!env) {
             spdlog::error("[JuiceAgent] Could not get JNIEnv!");
             return false;
         }
-        if(!jvmti || jvmti==nullptr) {
+        if(!jvmti) {
             spdlog::error("[JuiceAgent] Could not get JVMTI!");
             return false;
         }
@@ -38,7 +38,7 @@ namespace JuiceAgent {
             spdlog::warn("[JuiceAgent] No config provided, Modules will not be loaded!");
         } else {
             JuiceAgent::Config::Config cfg(runtime_dir);
-            setConfig(cfg);
+            setConfig(std::move(cfg));
             if(!getConfig().isValid()) {
                 spdlog::warn("[JuiceAgent] Config is not valid!");
                 spdlog::warn("[JuiceAgent] No config provided, Modules will not be loaded!");
@@ -74,8 +74,7 @@ namespace JuiceAgent {
             spdlog::warn("[JuiceAgent] Agent already initialized! Skipping...");
             return true;
         }
-        initialized_ = true;
-        
+
         // Add Abilities
         jvmtiCapabilities caps{};
         caps.can_get_bytecodes = 1;
@@ -97,12 +96,14 @@ namespace JuiceAgent {
         result = getJVMTI()->SetEventCallbacks(&callbacks, sizeof(callbacks));
         if(result != JVMTI_ERROR_NONE) {
             spdlog::error("[JuiceAgent] Could not set JVMTI event callbacks: {}", result);
+            return false;
         }
 
         // Enable events
         result = getJVMTI()->SetEventNotificationMode(JVMTI_ENABLE, JVMTI_EVENT_CLASS_FILE_LOAD_HOOK, nullptr);
         if(result != JVMTI_ERROR_NONE) {
             spdlog::error("[JuiceAgent] Could not enable JVMTI event notifications: {}", result);
+            return false;
         }
 
         // Initialize services
@@ -111,11 +112,14 @@ namespace JuiceAgent {
             return false;
         }
 
+        // Only mark the agent ready once every step above succeeded, so a failed
+        // init() can be retried instead of being reported as "already initialized".
+        initialized_ = true;
+
         // Post loaded event
         EventLoaded loadedEvent{ getJavaVM(), getJNIEnv(), getJVMTI() };
         EventBus::getInstance().post(loadedEvent);
 
-        
         return true;
     }
 }

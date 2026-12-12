@@ -67,7 +67,10 @@ private:
             if (attempt())
                 return true;
             spdlog::debug("Failed to get {}, attempt {}/{}", what, i, max_try_);
-            std::this_thread::sleep_for(std::chrono::milliseconds(retry_delay_ms_));
+            // Do not sleep after the final attempt.
+            if (i < max_try_) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(retry_delay_ms_));
+            }
         }
         return false;
     }

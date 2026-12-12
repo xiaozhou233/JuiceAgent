@@ -71,6 +71,9 @@ JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getCl
 
     jvmtiError err = agent.getJVMTI()->RetransformClasses(1, &clazz);
     if (err != JVMTI_ERROR_NONE) {
+        // The hook will not run, so drop the request instead of letting it fire
+        // on a later, unrelated class load.
+        BytecodeStore::getInstance().cancelCapture(internalName);
         spdlog::error("[bytecode] RetransformClasses failed for {}: {}",
                       internalName, static_cast<int>(err));
         return nullptr;
@@ -78,6 +81,7 @@ JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getCl
 
     auto captured = BytecodeStore::getInstance().takeCaptured(internalName);
     if (!captured || captured->bytecode.empty()) {
+        BytecodeStore::getInstance().cancelCapture(internalName);
         spdlog::error("[bytecode] Failed to capture bytecode for class: {}", internalName);
         return nullptr;
     }
@@ -230,6 +234,9 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_retrans
     jclass classes[1] = { clazz };
     jvmtiError err = agent.getJVMTI()->RetransformClasses(1, classes);
     if (err != JVMTI_ERROR_NONE) {
+        // The hook never consumed the patch; drop it so it cannot be applied to
+        // a later class load.
+        BytecodeStore::getInstance().cancelPatch(internalName);
         spdlog::error("[bytecode] RetransformClasses failed for {}: {}",
                       internalName, static_cast<int>(err));
         return JNI_FALSE;

@@ -33,11 +33,31 @@ public:
 
     // ---- Capture API (called by JNI or other services) ----
 
+    // Fast path for the ClassFileLoadHook hot path: avoids touching the maps
+    // (and building temporary strings) when nothing is pending.
+    bool hasPendingCapture() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return !pendingCaptures_.empty();
+    }
+
+    bool hasPendingPatch() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return !pendingPatches_.empty();
+    }
+
     // Mark a class (internal name, e.g. "java/lang/String") for capture
     // on the next ClassFileLoadHook.
     void requestCapture(std::string classname) {
         std::lock_guard<std::mutex> lock(mutex_);
         pendingCaptures_.insert(std::move(classname));
+    }
+
+    // Drop a capture request that will never be satisfied (e.g. the retransform
+    // that was supposed to trigger it failed). Without this the request lingers
+    // and captures an unrelated class load later.
+    void cancelCapture(const std::string& classname) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        pendingCaptures_.erase(classname);
     }
 
     // Returns the captured bytecode if available, removing it from the cache.
@@ -73,6 +93,13 @@ public:
             std::move(classname),
             PendingPatch{std::move(bytecode)}
         );
+    }
+
+    // Drop a queued patch whose retransform never ran, so it cannot be applied
+    // to a later, unrelated class load.
+    void cancelPatch(const std::string& classname) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        pendingPatches_.erase(classname);
     }
 
 private:

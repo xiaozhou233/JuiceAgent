@@ -14,7 +14,9 @@ void JNICALL ClassFileLoadHook(
         jint* new_class_data_len,
         unsigned char** new_classbytes) {
             if (!name) {
-                spdlog::warn("[ClassFileLoadHook] name is null");
+                // Classes defined with a null name are legal; not worth a warning
+                // on every one of them.
+                spdlog::debug("[ClassFileLoadHook] name is null");
                 return;
             }
             

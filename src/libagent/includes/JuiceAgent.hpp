@@ -1,4 +1,7 @@
 #pragma once
+#include <string>
+#include <utility>
+
 #include <jvm/jni.h>
 #include <jvm/jvmti.h>
 #include <JuiceAgent/Config.hpp>
@@ -6,10 +9,12 @@
 namespace JuiceAgent {
     class Agent{
         private:
-            JavaVM* jvm;
-            jvmtiEnv* jvmti;
-            // Unsafe: JNIEnv
-            JNIEnv* env;
+            JavaVM* jvm = nullptr;
+            jvmtiEnv* jvmti = nullptr;
+            // A JNIEnv is only valid on the thread that created it. Services that
+            // run on another thread must attach with JavaVM::AttachCurrentThread
+            // instead of reusing this pointer.
+            JNIEnv* env = nullptr;
             JuiceAgent::Config::Config config;
 
             bool loaded = false;
@@ -21,10 +26,10 @@ namespace JuiceAgent {
             Agent& operator=(const Agent&) = delete;
 
             // preload
-            bool preload(JavaVM* jvm, JNIEnv* env, jvmtiEnv* jvmti, std::string& runtime_dir);
+            bool preload(JavaVM* jvm, JNIEnv* env, jvmtiEnv* jvmti, const std::string& runtime_dir);
             // init
             bool init();
-            
+
             // getters
             JavaVM* getJavaVM() const { return jvm; }
             jvmtiEnv* getJVMTI() const { return jvmti; }
@@ -37,6 +42,6 @@ namespace JuiceAgent {
             void setJVMTI(jvmtiEnv* jvmti) { this->jvmti = jvmti; }
             void setJNIEnv(JNIEnv* env) { this->env = env; }
             void setLoaded(bool loaded) { this->loaded = loaded; }
-            void setConfig(JuiceAgent::Config::Config& config) { this->config = config; }
+            void setConfig(JuiceAgent::Config::Config config) { this->config = std::move(config); }
     };
 }

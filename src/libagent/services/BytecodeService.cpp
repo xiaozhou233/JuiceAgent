@@ -35,8 +35,12 @@ private:
     void captureBytecodes(const EventClassFileLoadHook& e) {
         if (!e.name) return;
 
-        const std::size_t len = BytecodeStore::getInstance()
-            .tryCapture(e.name, e.classbytes, e.class_data_len);
+        // This handler runs for every class load; skip the map lookup (and the
+        // temporary std::string it used to build) when nothing is requested.
+        auto& store = BytecodeStore::getInstance();
+        if (!store.hasPendingCapture()) return;
+
+        const std::size_t len = store.tryCapture(e.name, e.classbytes, e.class_data_len);
 
         if (len > 0) {
             spdlog::info("[BytecodeService] Captured class: {} (length: {})",
@@ -50,8 +54,11 @@ private:
             return;
         }
 
+        auto& store = BytecodeStore::getInstance();
+        if (!store.hasPendingPatch()) return;
+
         std::vector<unsigned char> bytes;
-        if (!BytecodeStore::getInstance().takePatch(e.name, bytes) || bytes.empty()) {
+        if (!store.takePatch(e.name, bytes) || bytes.empty()) {
             return;
         }
 
@@ -59,7 +66,7 @@ private:
         unsigned char* new_buf = nullptr;
         if (e.jvmti_env->Allocate(new_len, &new_buf) != JVMTI_ERROR_NONE) {
             // Put bytes back so a future hook can retry instead of losing the patch.
-            BytecodeStore::getInstance().putBackPatch(e.name, std::move(bytes));
+            store.putBackPatch(e.name, std::move(bytes));
             spdlog::error("[BytecodeService] Failed to allocate buffer for: {}", e.name);
             return;
         }

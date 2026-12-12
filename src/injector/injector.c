@@ -91,7 +91,7 @@ static int run(int argc, char** argv)
     }
     printf("[+] Loaded injector library.\n");
 
-    typedef int (__cdecl* inject_fn_t)(int, const char*, void*);
+    typedef int (__cdecl* inject_fn_t)(int, const char*, const char*);
 
     FARPROC proc = GetProcAddress(hLib, "inject");
     if (!proc)
@@ -110,8 +110,11 @@ static int run(int argc, char** argv)
     inject_fn_t inject = (inject_fn_t)(void*)proc;
 
     printf("[*] Calling inject(pid=%d, dllPath=\"%s\", currentDir=\"%s\")\n",
-           pid, dll_path, cwd);
-    int ret = inject(pid, dll_path, cwd);
+           pid, dll_path, argc >= 3 ? "(none)" : cwd);
+    // In the argument-driven form no runtime directory was supplied, so pass
+    // NULL rather than a pointer to an empty string.
+    const char* params = (argc >= 3) ? NULL : cwd;
+    int ret = inject(pid, dll_path, params);
 
     if (ret == 0)
     {
@@ -130,8 +133,13 @@ int main(int argc, char** argv)
 {
     int ret = run(argc, argv);
 
-    printf("\nPress any key to exit...\n");
-    getchar();
+    // Only pause in the interactive (no-argument) mode; blocking on input is
+    // hostile to scripts and CI.
+    if (argc < 3)
+    {
+        printf("\nPress any key to exit...\n");
+        getchar();
+    }
 
     return ret;
 }

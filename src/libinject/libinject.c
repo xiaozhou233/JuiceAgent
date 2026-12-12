@@ -112,6 +112,9 @@ int inject(int pid, const char *path, const char *params){
 }
 
 static jboolean jni_inject(JNIEnv* env, jint pid, jstring path, const char* config_dir) {
+    if (!path)
+        return JNI_FALSE;
+
     const char* dll_path = (*env)->GetStringUTFChars(env, path, NULL);
     if (!dll_path)
         return JNI_FALSE;
@@ -121,8 +124,6 @@ static jboolean jni_inject(JNIEnv* env, jint pid, jstring path, const char* conf
     if (config_dir) {
         strncpy(params, config_dir, MAX_PATH - 1);
         params[MAX_PATH - 1] = '\0';
-        inject_params = params;
-    } else {
         inject_params = params;
     }
 
@@ -145,10 +146,18 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_injector_Injector_inje
 * configDir: path of config file (toml)
 */
 JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_injector_Injector_inject__ILjava_lang_String_2Ljava_lang_String_2
-  (JNIEnv *env, jclass, jint pid, jstring path, jstring configDir) {
-    const char* config_dir = (*env)->GetStringUTFChars(env, configDir, NULL);
+  (JNIEnv *env, jclass clazz, jint pid, jstring path, jstring configDir) {
+    const char* config_dir = NULL;
+    if (configDir != NULL) {
+        config_dir = (*env)->GetStringUTFChars(env, configDir, NULL);
+        if (config_dir == NULL) {
+            return JNI_FALSE;
+        }
+    }
     jboolean result = jni_inject(env, pid, path, config_dir);
-    (*env)->ReleaseStringUTFChars(env, configDir, config_dir);
+    if (config_dir != NULL) {
+        (*env)->ReleaseStringUTFChars(env, configDir, config_dir);
+    }
     return result;
 }
 
@@ -187,7 +196,10 @@ BOOL CALLBACK EnumWindowsProc(HWND hwnd, LPARAM lParam) {
 JNIEXPORT jobjectArray JNICALL Java_cn_xiaozhou233_juiceagent_injector_Injector_findWindowsByTitle
   (JNIEnv *env, jclass clazz, jstring keyword) {
     (void)clazz;
+    if (!keyword) return NULL;
+
     const jchar *input = (*env)->GetStringChars(env, keyword, NULL);
+    if (!input) return NULL;
     wcsncpy(g_keyword, (const wchar_t *)input, 255);
     g_keyword[255] = L'\0';
     (*env)->ReleaseStringChars(env, keyword, input);
@@ -199,16 +211,43 @@ JNIEXPORT jobjectArray JNICALL Java_cn_xiaozhou233_juiceagent_injector_Injector_
     if (!infoClass) return NULL;
 
     jmethodID ctor = (*env)->GetMethodID(env, infoClass, "<init>", "(Ljava/lang/String;I)V");
-    if (!ctor) return NULL;
-
-    jobjectArray array = (*env)->NewObjectArray(env, g_count, infoClass, NULL);
-
-    for (int i = 0; i < g_count; i++) {
-        jstring title = (*env)->NewString(env, (jchar*)g_results[i].title, wcslen(g_results[i].title));
-        jobject obj = (*env)->NewObject(env, infoClass, ctor, title, (jint)g_results[i].pid);
-        (*env)->SetObjectArrayElement(env, array, i, obj);
+    if (!ctor) {
+        (*env)->DeleteLocalRef(env, infoClass);
+        return NULL;
     }
 
+    jobjectArray array = (*env)->NewObjectArray(env, (jsize)g_count, infoClass, NULL);
+    if (!array) {
+        (*env)->DeleteLocalRef(env, infoClass);
+        return NULL;
+    }
+
+    for (int i = 0; i < g_count; i++) {
+        jstring title = (*env)->NewString(env, (jchar*)g_results[i].title,
+                                         (jsize)wcslen(g_results[i].title));
+        if (!title) {
+            (*env)->ExceptionClear(env);
+            break;
+        }
+
+        jobject obj = (*env)->NewObject(env, infoClass, ctor, title, (jint)g_results[i].pid);
+        (*env)->DeleteLocalRef(env, title);
+
+        if (!obj) {
+            (*env)->ExceptionClear(env);
+            break;
+        }
+
+        (*env)->SetObjectArrayElement(env, array, i, obj);
+        (*env)->DeleteLocalRef(env, obj);
+
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+            break;
+        }
+    }
+
+    (*env)->DeleteLocalRef(env, infoClass);
     return array;
 }
 /* ====================================================== */

@@ -31,7 +31,7 @@ void JuiceAgent::Loader::preload(const char* runtime_dir, JNIEnv* env, jvmtiEnv*
     spdlog::info("[PreLoad] Runtime directory: {}", runtime_dir_new);
 
     spdlog::trace("[PreLoad] Loading config...");
-    JuiceAgent::Config::Config cfg(runtime_dir ? runtime_dir : "");
+    JuiceAgent::Config::Config cfg(runtime_dir_new);
     if(!cfg.isValid()) {
         spdlog::error("[PreLoad] Failed to load config!");
         return;

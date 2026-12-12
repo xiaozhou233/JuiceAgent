@@ -9,37 +9,38 @@
 
 namespace fs = std::filesystem;
 
-static void run_loader() {
+// Resolve the runtime/config directory shared with libloader:
+// $JuiceAgent_ConfigPath, or $HOME/.juiceagent as a fallback.
+static std::string resolve_config_dir() {
     const char* env = std::getenv("JuiceAgent_ConfigPath");
-    std::string current_path;
-
     if (env != nullptr && env[0] != '\0') {
-        // Use the environment variable if it exists and is not empty.
-        current_path = env;
-    } else {
-        spdlog::trace("[libloader] JuiceAgent_ConfigPath is not set");
+        return env;
+    }
 
-        const char* home = std::getenv("HOME");
-        if (home == nullptr || home[0] == '\0') {
-            spdlog::error("[libloader] HOME environment variable is not set");
-            return;
-        }
+    spdlog::trace("[libloader] JuiceAgent_ConfigPath is not set");
 
-        // Fall back to $HOME/.juiceagent.
-        fs::path config_dir = fs::path(home) / ".juiceagent";
+    const char* home = std::getenv("HOME");
+    if (home == nullptr || home[0] == '\0') {
+        spdlog::error("[libloader] HOME environment variable is not set");
+        return {};
+    }
 
-        std::error_code ec;
-        fs::create_directories(config_dir, ec);
+    fs::path config_dir = fs::path(home) / ".juiceagent";
 
-        if (ec) {
-            spdlog::error(
-                "[libloader] Failed to create config directory: {}",
-                ec.message()
-            );
-            return;
-        }
+    std::error_code ec;
+    fs::create_directories(config_dir, ec);
+    if (ec) {
+        spdlog::error("[libloader] Failed to create config directory: {}", ec.message());
+        return {};
+    }
 
-        current_path = config_dir.string();
+    return config_dir.string();
+}
+
+static void run_loader() {
+    const std::string current_path = resolve_config_dir();
+    if (current_path.empty()) {
+        return;
     }
 
     spdlog::info("[libloader] current path: {}", current_path);
@@ -49,7 +50,14 @@ static void run_loader() {
 
 __attribute__((constructor))
 static void entry() {
-    Logger::init();
+    // Log under the config directory; an empty name selects the null sink so a
+    // missing HOME never writes into the target process' working directory.
+    const std::string config_dir = resolve_config_dir();
+    const std::string log_path = config_dir.empty()
+        ? std::string()
+        : (fs::path(config_dir) / "libloader.log").string();
+
+    Logger::init(log_path);
 
     spdlog::info("[libloader] loaded!");
 

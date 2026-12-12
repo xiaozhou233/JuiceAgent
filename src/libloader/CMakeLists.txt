@@ -49,4 +49,11 @@ else()
     target_include_directories(loader PRIVATE
         ${CMAKE_SOURCE_DIR}/includes/jvm/linux
     )
+
+    # libloader spawns a detached worker thread from its constructor. Mark the
+    # library nodelete so a later dlclose() cannot unmap the code the thread is
+    # still executing.
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        target_link_options(loader PRIVATE -Wl,-z,nodelete)
+    endif()
 endif()

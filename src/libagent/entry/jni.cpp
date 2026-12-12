@@ -1,12 +1,11 @@
+#include <filesystem>
+#include <string>
+
 #include <jni_common.hpp>
 
 // This function is called by Java to initialize the agent.
 JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_init
   (JNIEnv *env, jclass , jstring j_runtime_dir) {
-
-    Logger::init("libagent.log");
-    
-    spdlog::info("Initializing JuiceAgent...");
 
     // Get runtime directory
     std::string runtime_dir;
@@ -19,6 +18,16 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_init
             env->ReleaseStringUTFChars(j_runtime_dir, c_runtime_dir);
         }
     }
+
+    // Write the log under the runtime directory rather than the target
+    // process' working directory.
+    const std::string log_path = runtime_dir.empty()
+        ? "libagent.log"
+        : (std::filesystem::path(runtime_dir) / "libagent.log").string();
+
+    Logger::init(log_path);
+
+    spdlog::info("Initializing JuiceAgent...");
 
     if (runtime_dir.empty()) {
         spdlog::warn("Runtime directory is empty");

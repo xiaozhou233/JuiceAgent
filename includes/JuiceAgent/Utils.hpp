@@ -288,13 +288,29 @@ namespace JuiceAgent::Utils
 
             std::filesystem::path path = std::filesystem::path(env ? env : ".") / name;
 
+            if (data == nullptr || size == 0)
+            {
+                spdlog::error("write_to_tempfile: empty input for {}", path.string());
+                return {};
+            }
+
             std::ofstream out(path, std::ios::binary | std::ios::trunc);
             if (!out) {
                 spdlog::error("Failed to create temp file {}", path.string());
                 return {};
             }
 
-            out.write(reinterpret_cast<const char*>(data), size);
+            out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size));
+            out.flush();
+            out.close();
+
+            if (!out) {
+                spdlog::error("Failed to write temp file {}", path.string());
+                std::error_code ec;
+                std::filesystem::remove(path, ec);
+                return {};
+            }
+
             return path.string();
         }
     };
