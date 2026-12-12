@@ -16,13 +16,11 @@ public:
             &JarLoaderService::onLoaded
         );
 
-        spdlog::info("[JarLoaderService] Initialized");
         return true;
     }
 
     void onShutdown() override {
         unlistenAll();
-        spdlog::info("[JarLoaderService] Shutdown");
     }
 
 private:

@@ -22,13 +22,11 @@ public:
             &BytecodeService::patchBytecodes
         );
 
-        spdlog::info("[BytecodeService] Initialized");
         return true;
     }
 
     void onShutdown() override {
         unlistenAll();
-        spdlog::info("[BytecodeService] Shutdown");
     }
 
 private:
