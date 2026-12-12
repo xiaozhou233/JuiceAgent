@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
+#include "common.h"
 #include "inject.h"
-#include "log.h"
-#include "process_lookup.h"
+#include "process.h"
 #include "ptrace_utils.h"
 
 // ---------------------------------------------------------------------------

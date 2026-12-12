@@ -17,8 +17,8 @@ extern "C" {
 
 #define PTRACE_INJECT_VERSION_MAJOR 1
 #define PTRACE_INJECT_VERSION_MINOR 0
-#define PTRACE_INJECT_VERSION_PATCH 0
-#define PTRACE_INJECT_VERSION_STRING "1.0.0"
+#define PTRACE_INJECT_VERSION_PATCH 1
+#define PTRACE_INJECT_VERSION_STRING "1.0.1"
 
 #if defined(__GNUC__) || defined(__clang__)
 #define PTRACE_INJECT_API __attribute__((visibility("default")))

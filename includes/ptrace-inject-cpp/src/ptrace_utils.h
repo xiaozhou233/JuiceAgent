@@ -8,10 +8,10 @@
 #include <string>
 #include <vector>
 
-#include "log.h"
+struct LogSink;
 
 // Thrown when the tracee stops with a signal that is not our int3 SIGTRAP.
-// main() uses it to deliver that signal back to the target on detach.
+// library.cpp uses it to deliver that signal back to the target on detach.
 struct TraceeSignalError : public std::runtime_error {
   TraceeSignalError(pid_t tracee, int signo, const std::string& what)
       : std::runtime_error(what), tid(tracee), signal(signo) {}
@@ -25,7 +25,8 @@ void set_registers(pid_t tid, const user_regs_struct& regs);
 
 void continue_tracee(pid_t tid);
 
-// Wait for our int3.  expected_rip must be kShellcodeAddress + kShellcode.size().
+// Wait for our int3.  expected_rip must be the shellcode address plus the
+// shellcode size.
 void wait_for_trap(pid_t tid, std::uint64_t expected_rip);
 
 // Stop every thread of `pid`; on return all of them are ptrace-stopped.

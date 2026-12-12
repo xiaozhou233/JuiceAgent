@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "log.h"
+struct LogSink;
 
 // Load `library` into the already-stopped target process.
 //

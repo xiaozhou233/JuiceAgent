@@ -10,13 +10,11 @@
 #include <string>
 #include <vector>
 
+#include "common.h"
 #include "config.h"
-#include "log.h"
-#include "maps.h"
-#include "memory.h"
+#include "process.h"
 #include "ptrace_utils.h"
 #include "symbols.h"
-#include "util.h"
 
 // ---------------------------------------------------------------------------
 // Choosing where to patch
@@ -29,7 +27,7 @@ static bool overlaps(std::uint64_t address, std::uint64_t other,
 
 // Pick a page-aligned spot in a private, file-backed executable mapping that
 // no stopped thread is currently sitting in.
-static std::uint64_t find_patch_site(pid_t pid,
+static std::uint64_t find_patch_site(const std::vector<Mapping>& maps,
                                      const std::vector<pid_t>& threads) {
   std::vector<std::uint64_t> instruction_pointers;
   instruction_pointers.reserve(threads.size());
@@ -37,7 +35,7 @@ static std::uint64_t find_patch_site(pid_t pid,
     instruction_pointers.push_back(get_registers(tid).rip);
   }
 
-  for (const Mapping& map : read_maps(pid)) {
+  for (const Mapping& map : maps) {
     if (!is_executable(map) || map.perms.size() < 4 || map.perms[3] != 'p') {
       continue;
     }
@@ -65,17 +63,18 @@ static std::uint64_t find_patch_site(pid_t pid,
 
 // Use the target's own stack, but keep clear of the red zone below rsp.  If
 // that region is not writable, fall back to the aligned rsp.
-static std::uint64_t choose_stack_pointer(pid_t pid, std::uint64_t saved_rsp) {
+static std::uint64_t choose_stack_pointer(const std::vector<Mapping>& maps,
+                                          std::uint64_t saved_rsp) {
   if (saved_rsp > kStackMargin) {
     const std::uint64_t candidate =
         (saved_rsp - kStackMargin) & ~std::uint64_t{0xf};
-    if (address_is_writable(pid, candidate)) {
+    if (address_is_writable(maps, candidate)) {
       return candidate;
     }
   }
 
   const std::uint64_t fallback = saved_rsp & ~std::uint64_t{0xf};
-  if (address_is_writable(pid, fallback)) {
+  if (address_is_writable(maps, fallback)) {
     return fallback;
   }
 
@@ -136,8 +135,9 @@ void inject_process(pid_t pid, pid_t tracee,
                     const std::string& library, const LogSink* log) {
   // Validate the library and the remote function addresses before patching.
   const std::string path = resolve_library_path(library);
-  const LibcAddresses libc = find_libc_addresses(pid);
-  const std::uint64_t shellcode_address = find_patch_site(pid, threads);
+  const std::vector<Mapping> maps = read_maps(pid);
+  const LibcAddresses libc = find_libc_addresses(pid, maps);
+  const std::uint64_t shellcode_address = find_patch_site(maps, threads);
 
   log_debug(log, "remote malloc: 0x" + hex_string(libc.malloc) +
                      ", dlopen: 0x" + hex_string(libc.dlopen) +
@@ -152,7 +152,7 @@ void inject_process(pid_t pid, pid_t tracee,
 
   try {
     saved_registers = get_registers(tracee);
-    stack_pointer = choose_stack_pointer(pid, saved_registers.rsp);
+    stack_pointer = choose_stack_pointer(maps, saved_registers.rsp);
     read_memory(memory_fd, shellcode_address, saved_bytes.data(),
                 saved_bytes.size());
 

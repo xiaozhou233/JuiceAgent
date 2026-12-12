@@ -15,8 +15,7 @@
 #include <vector>
 
 #include "config.h"
-#include "log.h"
-#include "util.h"
+#include "common.h"
 
 #ifndef __WALL
 #define __WALL 0x40000000

@@ -1,13 +1,9 @@
 add_library(ptrace_inject STATIC
     src/library.cpp
-    src/log.cpp
-    src/util.cpp
-    src/maps.cpp
-    src/memory.cpp
+    src/inject.cpp
+    src/process.cpp
     src/ptrace_utils.cpp
     src/symbols.cpp
-    src/inject.cpp
-    src/process_lookup.cpp
 )
 
 add_library(ptrace_inject::ptrace_inject ALIAS ptrace_inject)

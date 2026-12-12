@@ -6,9 +6,9 @@
 #include <cstdint>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
-#include "maps.h"
-#include "util.h"
+#include "process.h"
 
 struct SymbolAddress {
   const char* name;
@@ -38,9 +38,11 @@ static SymbolAddress resolve_symbol(const char* name) {
 // malloc/free are in libc.so.6; dlopen is in libc.so.6 on new glibc and in
 // libdl.so.2 on old glibc.  dladdr() tells us which object owns the symbol.
 static std::uint64_t relocate_symbol(const SymbolAddress& symbol,
-                                     pid_t target_pid) {
-  const ObjectInfo local = find_object(getpid(), symbol.object);
-  const ObjectInfo target = find_object(target_pid, symbol.object);
+                                     const std::vector<Mapping>& local_maps,
+                                     pid_t target_pid,
+                                     const std::vector<Mapping>& target_maps) {
+  const ObjectInfo local = find_object(getpid(), local_maps, symbol.object);
+  const ObjectInfo target = find_object(target_pid, target_maps, symbol.object);
 
   if (local.dev != target.dev || local.inode != target.inode) {
     throw std::runtime_error(
@@ -49,7 +51,7 @@ static std::uint64_t relocate_symbol(const SymbolAddress& symbol,
   }
 
   const std::uint64_t address = symbol.address - local.base + target.base;
-  if (!address_is_executable(target_pid, address)) {
+  if (!address_is_executable(target_maps, address)) {
     throw std::runtime_error(std::string("relocated ") + symbol.name +
                              " is not executable in the target; refusing to "
                              "continue");
@@ -57,10 +59,15 @@ static std::uint64_t relocate_symbol(const SymbolAddress& symbol,
   return address;
 }
 
-LibcAddresses find_libc_addresses(pid_t target_pid) {
+LibcAddresses find_libc_addresses(pid_t target_pid,
+                                  const std::vector<Mapping>& target_maps) {
+  const std::vector<Mapping> local_maps = read_maps(getpid());
   return LibcAddresses{
-      relocate_symbol(resolve_symbol("malloc"), target_pid),
-      relocate_symbol(resolve_symbol("dlopen"), target_pid),
-      relocate_symbol(resolve_symbol("free"), target_pid),
+      relocate_symbol(resolve_symbol("malloc"), local_maps, target_pid,
+                      target_maps),
+      relocate_symbol(resolve_symbol("dlopen"), local_maps, target_pid,
+                      target_maps),
+      relocate_symbol(resolve_symbol("free"), local_maps, target_pid,
+                      target_maps),
   };
 }
