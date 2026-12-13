@@ -56,7 +56,8 @@ void JuiceAgent::Loader::preload(const char* runtime_dir, JNIEnv* env, jvmtiEnv*
     const std::string jar_loader_mode = cfg.get<std::string>("JarLoader.Mode", "");
 
     // Load Method Check, default AddToSystemClassLoaderSearch
-    const std::string load_method = cfg.get<std::string>("JuiceAgent.LoadMethod", "AddToSystemClassLoaderSearch");
+    const std::string load_method = normalize_load_method(
+        cfg.get<std::string>("JuiceAgent.LoadMethod", "AddToSystemClassLoaderSearch"));
     spdlog::info("[PreLoad] LoadMethod: {}", load_method);
 
     if(jar_loader_mode == "BuiltIn") {

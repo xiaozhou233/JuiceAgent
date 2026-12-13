@@ -60,11 +60,16 @@ private:
             "start"
         );
 
+        const std::string load_method = cfg.get<std::string>(
+            "JuiceAgent.LoadMethod",
+            "AddToSystemClassLoaderSearch");
+
         JuiceAgent::Utils::Serializer ser;
         ser.add_kv("InjectionDir", injection_dir);
         ser.add_kv("JarPath", jar_path);
         ser.add_kv("EntryClass", entry_class);
         ser.add_kv("EntryMethod", entry_method);
+        ser.add_kv("LoadMethod", load_method);
 
         const std::string data = ser.serialize();
         spdlog::debug("[JarLoaderService] Serialized config: {}", data);

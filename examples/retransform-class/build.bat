@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-set "API_JAR=payload\JuiceAgent-API-1.4.1+build.1.jar"
+set "API_JAR=payload\JuiceAgent-API-1.5.0+build.1.jar"
 set "PAYLOAD_JAR=payload.jar"
 set "TARGET_JAR=target.jar"
 
