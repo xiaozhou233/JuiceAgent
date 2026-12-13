@@ -3,6 +3,8 @@
 [JuiceAgent]
 Version = 2
 JuiceAgentNativeLibraryPath = ""
+# Load method: AddToSystemClassLoaderSearch, AddToBootstrapClassLoaderSearch
+LoadMethod = "AddToSystemClassLoaderSearch"
 
 [JarLoader]
 # Mode: BuiltIn, CustomJar

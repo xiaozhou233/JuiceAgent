@@ -139,6 +139,9 @@ Linux 上的流程与此相同，只有注入这一步不同。注入器通过 `
 Version = 2
 # libagent.dll 的路径，默认是 "./libagent.dll"（相对于运行时目录）
 JuiceAgentNativeLibraryPath = ""
+# 加载方式，默认是 AddToSystemClassLoaderSearch
+# 可选值：AddToSystemClassLoaderSearch AddToBootstrapClassLoaderSearch
+LoadMethod = "AddToSystemClassLoaderSearch"
 
 [JarLoader]
 Enabled = true

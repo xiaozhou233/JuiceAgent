@@ -14,6 +14,7 @@ expected by the binaries, otherwise the loader stops with a version mismatch err
 [JuiceAgent]
 Version = 2
 JuiceAgentNativeLibraryPath = ""
+LoadMethod = "AddToSystemClassLoaderSearch"
 
 [JarLoader]
 Enabled = true
@@ -30,6 +31,7 @@ EntryMethod = "run"
 | --- | --- | --- | --- | --- |
 | `Version` | integer | yes | — | Configuration schema version. Must be `2`. |
 | `JuiceAgentNativeLibraryPath` | string (path) | no | `./libagent.dll` | Path to `libagent.dll`, loaded by the bootstrap after injection. |
+| `LoadMethod` | string | no | `AddToSystemClassLoaderSearch` | Where the JARs are registered: `AddToSystemClassLoaderSearch` or `AddToBootstrapClassLoaderSearch`. Unknown values fall back to the system class loader with a warning. |
 
 ## `[JarLoader]`
 
@@ -49,7 +51,7 @@ EntryMethod = "run"
 
 ### `BuiltIn` (recommended)
 
-1. `libloader` extracts the embedded **JuiceAgent-API** jar and adds it to the system class loader.
+1. `libloader` extracts the embedded **JuiceAgent-API** jar and registers it with the class loader selected by `LoadMethod` (the system class loader by default).
 2. The agent bootstraps JuiceAgent-API (`JuiceAgentBootstrap.start`).
 3. If `Enabled = true`, the JarLoader module loads every `*.jar` from `InjectionDir`, then loads `JarPath`, and invokes `EntryClass.EntryMethod`.
 
@@ -58,7 +60,7 @@ entry point to run.
 
 ### `CustomJar`
 
-1. `libloader` adds `JarPath` itself to the system class loader. **JuiceAgent-API is not used.**
+1. `libloader` registers `JarPath` itself with the class loader selected by `LoadMethod` (the system class loader by default). **JuiceAgent-API is not used.**
 2. It invokes `EntryClass.EntryMethod` directly.
 
 Use this when you want to bring your own bootstrap and call an arbitrary class/method.

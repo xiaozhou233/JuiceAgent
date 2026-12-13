@@ -23,7 +23,7 @@ EntryMethod = "start"
 Workflow in `CustomJar` mode:
 
 1. `libloader` attaches to the target JVM and reads `config.toml`.
-2. It adds `JarPath` to the system class loader search path. JuiceAgent-API is **not** loaded.
+2. It adds `JarPath` to the search path of the class loader selected by `JuiceAgent.LoadMethod` (the system class loader by default). JuiceAgent-API is **not** loaded.
 3. It invokes `EntryClass.EntryMethod`.
 
 `EntryMethod` must be a `public static void` method that takes no arguments.
