@@ -6,6 +6,22 @@ This file records notable changes to JuiceAgent. For older releases, see [GitHub
 
 ## 中文
 
+### [5.1.0] - 2026-12-13
+
+#### ✨ 新功能
+
+- 新增 `JuiceAgent.LoadMethod` 配置项，可选择把 JAR 注册到系统类加载器（`AddToSystemClassLoaderSearch`，默认）或引导类加载器（`AddToBootstrapClassLoaderSearch`）。`BuiltIn` / `CustomJar` 两种模式均生效，非法值警告一次后回落为默认值。
+- 内嵌 JuiceAgent-API 升级到 `1.5.0+build.1`：JarLoader 模块遵循 `LoadMethod`，jar 内附带源码便于调试。
+
+#### 🔧 内部改动
+
+- 抽出共用的类加载器注册助手 `add_to_class_loader_search()`，`LoadMethod` 在 `preload` 阶段统一归一化，日志打印实际使用的加载方式。
+- libagent 将 `LoadMethod` 传递给 JarLoader 模块；内嵌 jar 因附带源码由 10,562 字节增至 16,734 字节。
+
+#### 📝 文档
+
+- `docs/config.md`、`docs/advanced.md`、README（中/英）与 `examples/*/config.toml` 补充 `LoadMethod` 说明。
+
 ### [5.0.1] - 2026-10-16
 
 #### 🐛 修复
@@ -74,6 +90,22 @@ This file records notable changes to JuiceAgent. For older releases, see [GitHub
 - 新增 `docs/Inject.md`；修正文档路径。
 
 ## English
+
+### [5.1.0] - 2026-12-13
+
+#### ✨ Features
+
+- New `JuiceAgent.LoadMethod` option to register the JARs with the system class loader (`AddToSystemClassLoaderSearch`, default) or the bootstrap class loader (`AddToBootstrapClassLoaderSearch`). Applies to both `BuiltIn` and `CustomJar` modes; an unknown value is reported once and falls back to the default.
+- Embedded JuiceAgent-API upgraded to `1.5.0+build.1`: the JarLoader module honours `LoadMethod`, and the jar ships its sources for debugging.
+
+#### 🔧 Internal
+
+- Add a shared `add_to_class_loader_search()` helper; `LoadMethod` is normalised once in `preload` and the logs report the method actually used.
+- libagent now passes `LoadMethod` to the JarLoader module; the embedded jar grew from 10,562 to 16,734 bytes because it carries its sources.
+
+#### 📝 Docs
+
+- Document `LoadMethod` in `docs/config.md`, `docs/advanced.md`, both READMEs and `examples/*/config.toml`.
 
 ### [5.0.1] - 2026-10-16
 
