@@ -148,6 +148,9 @@ Extract the ZIP file to a directory:
 Version = 2
 # Path to libagent.dll, default is "./libagent.dll" (relative to the runtime directory)
 JuiceAgentNativeLibraryPath = ""
+# Load method, default is AddToSystemClassLoaderSearch
+# value: AddToSystemClassLoaderSearch AddToBootstrapClassLoaderSearch
+LoadMethod = "AddToSystemClassLoaderSearch"
 
 [JarLoader]
 Enabled = true

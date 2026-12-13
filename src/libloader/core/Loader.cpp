@@ -55,10 +55,14 @@ void JuiceAgent::Loader::preload(const char* runtime_dir, JNIEnv* env, jvmtiEnv*
     }
     const std::string jar_loader_mode = cfg.get<std::string>("JarLoader.Mode", "");
 
+    // Load Method Check, default AddToSystemClassLoaderSearch
+    const std::string load_method = cfg.get<std::string>("JuiceAgent.LoadMethod", "AddToSystemClassLoaderSearch");
+    spdlog::info("[PreLoad] LoadMethod: {}", load_method);
+
     if(jar_loader_mode == "BuiltIn") {
         spdlog::info("[PreLoad] JarLoader mode: BuiltIn");
 
-        if(!load_builtin(jvmti)) {
+        if(!load_builtin(jvmti, load_method)) {
             spdlog::error("[PreLoad] Failed to load built-in jars!");
             return;
         }
@@ -71,7 +75,7 @@ void JuiceAgent::Loader::preload(const char* runtime_dir, JNIEnv* env, jvmtiEnv*
             return;
         }
 
-        if(!load_custom(jvmti, jar_path.c_str())) {
+        if(!load_custom(jvmti, jar_path.c_str(), load_method)) {
             spdlog::error("[PreLoad] Failed to load custom jar: {}", jar_path);
             return;
         }
@@ -92,7 +96,7 @@ void JuiceAgent::Loader::initialize(const char* runtime_dir, JNIEnv* env, jvmtiE
 
         JuiceAgent::Utils::Serializer ser;
         ser.add_kv("Version", cfg.get<int>("JuiceAgent.Version", -1));
-        
+
         #ifdef _WIN32
         std::string default_libagent_path = (cfg.getRuntimeDir()/"libagent.dll").string();
         #else
@@ -102,7 +106,7 @@ void JuiceAgent::Loader::initialize(const char* runtime_dir, JNIEnv* env, jvmtiE
         ser.add_kv("JuiceAgentNativeLibraryPath", cfg.getPath("JuiceAgent.JuiceAgentNativeLibraryPath", default_libagent_path));
         ser.add_kv("RuntimeDir", cfg.getRuntimeDir().string());
 
-        std::string args = ser.serialize(); 
+        std::string args = ser.serialize();
         spdlog::debug("Serialized config: {}", args);
 
         bool result = JuiceAgent::Utils::call_static_java_method(env, bootstrap_class, method_name, args.c_str());
