@@ -60,10 +60,11 @@ void JuiceAgent::Loader::preload(const char* runtime_dir, JNIEnv* env, jvmtiEnv*
         cfg.get<std::string>("JuiceAgent.LoadMethod", "AddToSystemClassLoaderSearch"));
     spdlog::info("[PreLoad] LoadMethod: {}", load_method);
 
+    std::string bridge_jar_path;
     if(jar_loader_mode == "BuiltIn") {
         spdlog::info("[PreLoad] JarLoader mode: BuiltIn");
 
-        if(!load_builtin(jvmti, load_method)) {
+        if(!load_builtin(jvmti, load_method, bridge_jar_path)) {
             spdlog::error("[PreLoad] Failed to load built-in jars!");
             return;
         }
@@ -85,10 +86,11 @@ void JuiceAgent::Loader::preload(const char* runtime_dir, JNIEnv* env, jvmtiEnv*
         return;
     }
 
-    JuiceAgent::Loader::initialize(runtime_dir_new.c_str(), env, jvmti, cfg);
+    JuiceAgent::Loader::initialize(runtime_dir_new.c_str(), env, jvmti, cfg, bridge_jar_path);
 }
 
-void JuiceAgent::Loader::initialize(const char* runtime_dir, JNIEnv* env, jvmtiEnv* jvmti, JuiceAgent::Config::Config& cfg) {
+void JuiceAgent::Loader::initialize(const char* runtime_dir, JNIEnv* env, jvmtiEnv* jvmti,
+                                    JuiceAgent::Config::Config& cfg, const std::string& bridge_jar_path) {
     const std::string jar_loader_mode = cfg.get<std::string>("JarLoader.Mode", "");
 
     if(jar_loader_mode == "BuiltIn") {
@@ -97,6 +99,8 @@ void JuiceAgent::Loader::initialize(const char* runtime_dir, JNIEnv* env, jvmtiE
 
         JuiceAgent::Utils::Serializer ser;
         ser.add_kv("Version", cfg.get<int>("JuiceAgent.Version", -1));
+        // JuiceAgent-Bridge 1.5.1 still requires this legacy key.
+        ser.add_kv("JuiceAgentAPIJarPath", bridge_jar_path);
 
         #ifdef _WIN32
         std::string default_libagent_path = (cfg.getRuntimeDir()/"libagent.dll").string();

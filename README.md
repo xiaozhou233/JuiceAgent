@@ -289,9 +289,14 @@ The following native functions are exposed to Java through the `cn.xiaozhou233.j
 
 ## Examples
 
-- `examples/inject-via-java-api` — injects JuiceAgent into a running JVM through the Java API (JNI), without needing `injector.exe`.
-- `examples/load-via-injector-exe` — loads a JAR into a target JVM via `injector.exe` and runs an entry point.
-- `examples/retransform-class` — demonstrates class retransformation with a target JVM and a modified copy of the class.
+All examples are Windows-only and self-contained. Build JuiceAgent first, then
+run each example's `build.bat`; it compiles the JARs and copies the native
+binaries from `build/bin`. Build outputs are not committed.
+
+- `examples/load-jar` — loads a JAR into a running JVM via `injector.exe` and runs its entry method.
+- `examples/inject-from-java` — injects JuiceAgent through the JNI `inject` API, without `injector.exe`.
+- `examples/retransform-class` — retransforms an already-loaded class at runtime with `JuiceAgent-Bridge`.
+- `examples/bridge-api` — tours the Bridge API: class lookup, class bytes, class loader search and `defineClass`.
 
 ## How To Build
 

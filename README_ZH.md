@@ -264,9 +264,12 @@ export JuiceAgent_ConfigPath=/opt/juiceagent
 
 ## 示例
 
-- `examples/inject-via-java-api` — 通过 Java API（JNI）将 JuiceAgent 注入到正在运行的 JVM，无需 `injector.exe`。
-- `examples/load-via-injector-exe` — 通过 `injector.exe` 将 JAR 加载到目标 JVM 并运行入口点。
-- `examples/retransform-class` — 演示使用目标 JVM 和修改后的类副本进行类重变换。
+所有示例仅支持 Windows 且各自包含完整源码。请先构建 JuiceAgent，再运行示例目录下的 `build.bat`，它会编译 JAR 并将原生二进制文件从 `build/bin` 复制过来。构建产物不会提交到仓库。
+
+- `examples/load-jar` — 通过 `injector.exe` 将 JAR 加载到正在运行的 JVM 并执行入口方法。
+- `examples/inject-from-java` — 通过 JNI `inject` API 注入 JuiceAgent，无需 `injector.exe`。
+- `examples/retransform-class` — 使用 `JuiceAgent-Bridge` 在运行时重变换已加载的类。
+- `examples/bridge-api` — 演示 Bridge API：类查询、读取类字节码、类加载器搜索与 `defineClass`。
 
 ## 如何构建
 

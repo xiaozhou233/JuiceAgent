@@ -1,0 +1,15 @@
+# Runtime configuration for the load-jar example.
+# See docs/config.md for the complete reference.
+
+[JuiceAgent]
+Version = 2
+JuiceAgentNativeLibraryPath = ""
+LoadMethod = "AddToSystemClassLoaderSearch"
+
+[JarLoader]
+Enabled = true
+Mode = "BuiltIn"
+InjectionDir = "./injection"
+JarPath = "./payload.jar"
+EntryClass = "demo.Main"
+EntryMethod = "run"

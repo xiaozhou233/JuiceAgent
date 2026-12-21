@@ -1,0 +1,14 @@
+# Runtime configuration for the retransform-class example.
+# See docs/config.md for the complete reference.
+
+[JuiceAgent]
+Version = 2
+JuiceAgentNativeLibraryPath = ""
+LoadMethod = "AddToSystemClassLoaderSearch"
+
+[JarLoader]
+Enabled = true
+Mode = "BuiltIn"
+JarPath = "./payload.jar"
+EntryClass = "demo.Payload"
+EntryMethod = "entry"

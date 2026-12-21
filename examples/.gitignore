@@ -1,0 +1,12 @@
+# Build outputs
+**/out/
+**/*.class
+*.jar
+*.log
+hsperfdata_*/
+
+# Native runtime binaries copied from build/bin (not committed)
+**/injector.exe
+**/libagent.dll
+**/libinject.dll
+**/libloader.dll

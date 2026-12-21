@@ -36,7 +36,7 @@ std::string JuiceAgent::Loader::normalize_load_method(const std::string& load_me
     return LOAD_METHOD_SYSTEM;
 }
 
-bool JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti, const std::string& load_method) {
+bool JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti, const std::string& load_method, std::string& bridge_jar_path) {
     // Extract JuiceAgent Bridge to temp file
     std::string hash =
         JuiceAgent::Resource::juiceagent_bridge_bytes_sha256;
@@ -70,6 +70,7 @@ bool JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti, const std::string& load_m
     }
 
     spdlog::info("JuiceAgent Bridge loaded via {}", load_method);
+    bridge_jar_path = juiceagent_bridge_path;
 
     return true;
 }
