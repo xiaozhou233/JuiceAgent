@@ -1,9 +1,0 @@
-# Temporary build directories
-**/out/*
-**/*.class
-
-# JuiceAgent runtime binaries copied into the example (not committed)
-**/injector.exe
-**/libagent.dll
-**/libinject.dll
-**/libloader.dll
