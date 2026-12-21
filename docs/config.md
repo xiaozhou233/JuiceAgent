@@ -51,16 +51,16 @@ EntryMethod = "run"
 
 ### `BuiltIn` (recommended)
 
-1. `libloader` extracts the embedded **JuiceAgent-API** jar and registers it with the class loader selected by `LoadMethod` (the system class loader by default).
-2. The agent bootstraps JuiceAgent-API (`JuiceAgentBootstrap.start`).
+1. `libloader` extracts the embedded **JuiceAgent-Bridge** jar and registers it with the class loader selected by `LoadMethod` (the system class loader by default).
+2. The agent bootstraps JuiceAgent-Bridge (`JuiceAgentBootstrap.start`).
 3. If `Enabled = true`, the JarLoader module loads every `*.jar` from `InjectionDir`, then loads `JarPath`, and invokes `EntryClass.EntryMethod`.
 
-This is the mode used by most users: keep JuiceAgent-API and just supply the JAR and
+This is the mode used by most users: keep JuiceAgent-Bridge and just supply the JAR and
 entry point to run.
 
 ### `CustomJar`
 
-1. `libloader` registers `JarPath` itself with the class loader selected by `LoadMethod` (the system class loader by default). **JuiceAgent-API is not used.**
+1. `libloader` registers `JarPath` itself with the class loader selected by `LoadMethod` (the system class loader by default). **JuiceAgent-Bridge is not used.**
 2. It invokes `EntryClass.EntryMethod` directly.
 
 Use this when you want to bring your own bootstrap and call an arbitrary class/method.

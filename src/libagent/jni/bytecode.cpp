@@ -53,7 +53,7 @@ jclass findLoadedClass(jvmtiEnv* jvmti, JNIEnv* env, const std::string& internal
 // ---------------------------------------------------------------------------
 // getClassBytes(Class) -> byte[]
 // ---------------------------------------------------------------------------
-JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getClassBytes
+JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_getClassBytes
   (JNIEnv *env, jclass, jclass clazz) {
 
     auto& agent = JuiceAgent::Agent::getInstance();
@@ -100,7 +100,7 @@ JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getCl
 // ---------------------------------------------------------------------------
 // getClassBytesByName(String) -> byte[]
 // ---------------------------------------------------------------------------
-JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getClassBytesByName
+JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_getClassBytesByName
   (JNIEnv *env, jclass, jstring name) {
 
     if (!name) return nullptr;
@@ -119,7 +119,7 @@ JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getCl
         return nullptr;
     }
 
-    jbyteArray result = Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getClassBytes(env, nullptr, clazz);
+    jbyteArray result = Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_getClassBytes(env, nullptr, clazz);
     env->DeleteLocalRef(clazz);
     return result;
 }
@@ -127,7 +127,7 @@ JNIEXPORT jbyteArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getCl
 // ---------------------------------------------------------------------------
 // redefineClass(Class, byte[], int) -> boolean
 // ---------------------------------------------------------------------------
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_redefineClass
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_redefineClass
   (JNIEnv *env, jclass, jclass clazz, jbyteArray class_bytes, jint class_bytes_len) {
 
     auto& agent = JuiceAgent::Agent::getInstance();
@@ -170,7 +170,7 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_redefin
 // ---------------------------------------------------------------------------
 // redefineClassByName(String, byte[], int) -> boolean
 // ---------------------------------------------------------------------------
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_redefineClassByName
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_redefineClassByName
   (JNIEnv *env, jclass, jstring class_name, jbyteArray class_bytes, jint class_bytes_len) {
 
     if (!class_name) return JNI_FALSE;
@@ -190,7 +190,7 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_redefin
         return JNI_FALSE;
     }
 
-    jboolean result = Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_redefineClass(
+    jboolean result = Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_redefineClass(
         env, nullptr, clazz, class_bytes, class_bytes_len);
     env->DeleteLocalRef(clazz);
     return result;
@@ -204,7 +204,7 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_redefin
 // The `length` parameter is kept for JNI signature compatibility but the
 // actual length is read from the array.
 // ---------------------------------------------------------------------------
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_retransformClass
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_retransformClass
   (JNIEnv* env, jclass, jclass clazz, jbyteArray bytecodes, jint /*length*/) {
 
     auto& agent = JuiceAgent::Agent::getInstance();
@@ -249,7 +249,7 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_retrans
 // ---------------------------------------------------------------------------
 // retransformClassByName(String, byte[], int) -> boolean
 // ---------------------------------------------------------------------------
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_retransformClassByName
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_retransformClassByName
   (JNIEnv* env, jclass, jstring className, jbyteArray bytecodes, jint length) {
 
     if (!className) return JNI_FALSE;
@@ -267,7 +267,7 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_retrans
         return JNI_FALSE;
     }
 
-    jboolean result = Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_retransformClass(
+    jboolean result = Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_retransformClass(
         env, nullptr, target, bytecodes, length);
     env->DeleteLocalRef(target);
     return result;

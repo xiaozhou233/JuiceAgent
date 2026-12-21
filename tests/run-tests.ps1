@@ -77,10 +77,10 @@ if ($javaMajor -ge 22) {
 }
 
 # --- Locate the JuiceAgent API jar -----------------------------------------
-$apiJar = Get-ChildItem (Join-Path $TestsDir "lib") -Filter "JuiceAgent-API-*.jar" -ErrorAction SilentlyContinue |
+$apiJar = Get-ChildItem (Join-Path $TestsDir "lib") -Filter "JuiceAgent-Bridge-*.jar" -ErrorAction SilentlyContinue |
     Select-Object -First 1
 if (-not $apiJar) {
-    throw "JuiceAgent API jar not found under tests/lib."
+    throw "JuiceAgent Bridge jar not found under tests/lib."
 }
 $apiJar = $apiJar.FullName
 

@@ -25,7 +25,7 @@ public:
 
 private:
     static constexpr const char* MODULE_CLASS =
-        "cn/xiaozhou233/juiceagent/api/modules/JarLoader";
+        "cn/xiaozhou233/juiceagent/bridge/modules/JarLoader";
     static constexpr const char* MODULE_METHOD = "loadJar";
 
     void onLoaded(const EventLoaded& /*event*/) {

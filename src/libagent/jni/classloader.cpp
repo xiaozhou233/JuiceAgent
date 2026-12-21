@@ -1,7 +1,7 @@
 #include <jni_common.hpp>
 
 // Add jar to bootstrap classloader search path
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_addToBootstrapClassLoaderSearch
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_addToBootstrapClassLoaderSearch
   (JNIEnv *env, jclass, jstring jar_path) {
     auto& agent = JuiceAgent::Agent::getInstance();
     
@@ -27,7 +27,7 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_addToBo
 }
 
 // Add jar to system classloader search path
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_addToSystemClassLoaderSearch
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_addToSystemClassLoaderSearch
   (JNIEnv *env, jclass, jstring jar_path) {
     auto& agent = JuiceAgent::Agent::getInstance();
     if (!check_env(agent)) 
@@ -51,7 +51,7 @@ JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_addToSy
     return JNI_TRUE;
 }
 
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_addToClassLoader
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_addToClassLoader
   (JNIEnv *env, jclass, jstring jar_path, jobject target_classloader) {
 
     auto& agent = JuiceAgent::Agent::getInstance();
@@ -173,7 +173,7 @@ FALLBACK:
 
 // TODO: Safety and Compatibility: Define Class
 // Define class using target classloader
-JNIEXPORT jclass JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_defineClass
+JNIEXPORT jclass JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_defineClass
   (JNIEnv *env, jclass, jobject target_classloader, jbyteArray bytes) {
     auto& agent = JuiceAgent::Agent::getInstance();
 
@@ -213,7 +213,7 @@ JNIEXPORT jclass JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_defineCla
     return static_cast<jclass>(classDefined);
 }
 
-JNIEXPORT jobjectArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getLoadedClasses
+JNIEXPORT jobjectArray JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_getLoadedClasses
   (JNIEnv *env, jclass) {
     auto& agent = JuiceAgent::Agent::getInstance();
 
@@ -265,7 +265,7 @@ JNIEXPORT jobjectArray JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_get
     return classesArray;
 }
 
-JNIEXPORT jclass JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_getClassByName
+JNIEXPORT jclass JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_getClassByName
 (JNIEnv *env, jclass, jstring name) {
     auto& agent = JuiceAgent::Agent::getInstance();
 

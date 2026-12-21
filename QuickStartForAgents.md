@@ -80,7 +80,7 @@ answer maps to a concrete decision, so do not skip any of them.
 | Q1 | Which process do you want to inject into? (PID / process name / start a demo target — recommended) | the target and its working directory |
 | Q2 | Is the target a standard, unmodified JVM? | whether injection will work at all |
 | Q3 | What should the injected code do? (verify the link / your own code / modify bytecode) | the payload JAR, entry class and method |
-| Q4 | Does the payload need JuiceAgent-API? (yes / no / don't know) | `JarLoader.Mode` |
+| Q4 | Does the payload need JuiceAgent-Bridge? (yes / no / don't know) | `JarLoader.Mode` |
 | Q5 | Does the payload depend on other libraries? (yes / no) | `JarLoader.InjectionDir` |
 | Q6 | How should the injection be triggered? (`injector.exe` / JNI JavaInjector) | the commands in Step 5 |
 
@@ -167,10 +167,10 @@ parameterized method is only reported as a failure at invocation time — the JA
 itself still loads.
 
 **Modify bytecode.** Point the user at `examples/retransform-class`. Payloads
-that redefine or retransform classes use JuiceAgent-API, so Q4 must resolve to
+that redefine or retransform classes use JuiceAgent-Bridge, so Q4 must resolve to
 `BuiltIn`.
 
-### Q4 — JuiceAgent-API
+### Q4 — JuiceAgent-Bridge
 
 | Answer | `JarLoader.Mode` |
 | --- | --- |
@@ -181,7 +181,7 @@ that redefine or retransform classes use JuiceAgent-API, so Q4 must resolve to
 `BuiltIn` (recommended) runs in two stages, and **both stages read
 `config.toml` from the runtime directory**:
 
-1. `libloader` extracts the embedded JuiceAgent-API JAR into `%TEMP%`, adds it
+1. `libloader` extracts the embedded JuiceAgent-Bridge JAR into `%TEMP%`, adds it
    to the system class loader and calls `JuiceAgentBootstrap.start`, which loads
    `libagent.dll` (from `JuiceAgentNativeLibraryPath`) and initializes the JVMTI
    agent.
@@ -194,7 +194,7 @@ silently falls back to a default, which is a common source of confusion:
 `InjectionDir` defaults to `./injection`, `JarPath` to `./Entry.jar`,
 `EntryClass` to `Example.Main` and `EntryMethod` to `start`.
 
-`CustomJar` skips JuiceAgent-API and `libagent.dll` entirely: `libloader` adds
+`CustomJar` skips JuiceAgent-Bridge and `libagent.dll` entirely: `libloader` adds
 `JarPath` itself to the system class loader and invokes the entry method. In this
 mode `Enabled` and `InjectionDir` are ignored, so any library the payload needs
 must be bundled inside the payload JAR (or already on the target's classpath).
@@ -235,8 +235,8 @@ Version = 2
 JuiceAgentNativeLibraryPath = ""
 
 [JarLoader]
-# BuiltIn: use the built-in jar loader (recommended; supports JuiceAgent-API)
-# CustomJar: load the JAR directly, without JuiceAgent-API
+# BuiltIn: use the built-in jar loader (recommended; supports JuiceAgent-Bridge)
+# CustomJar: load the JAR directly, without JuiceAgent-Bridge
 # https://github.com/xiaozhou233/JuiceAgent/blob/main/docs/advanced.md#load-custom-api--directly-load-jar
 Enabled = true
 

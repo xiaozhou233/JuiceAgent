@@ -5,7 +5,7 @@
 
 #include <JuiceAgent/Utils.hpp>
 #include <JuiceAgent/Logger.hpp>
-#include <JuiceAgent/JuiceAgent-API-1.5.0+build.1.hpp>
+#include <JuiceAgent/JuiceAgent-Bridge-1.5.1.hpp>
 
 namespace {
     constexpr const char* LOAD_METHOD_SYSTEM = "AddToSystemClassLoaderSearch";
@@ -13,7 +13,7 @@ namespace {
 
     // Registers jar_path with the class loader search path selected by load_method.
     //
-    // Every jar (JuiceAgent-API itself and the injected jars) has to be registered
+    // Every jar (JuiceAgent-Bridge itself and the injected jars) has to be registered
     // with the same class loader, otherwise Class.forName() on the Java side cannot
     // resolve the entry class. Callers normalise load_method first, so the fallback
     // below only guards against misuse of this helper.
@@ -37,39 +37,39 @@ std::string JuiceAgent::Loader::normalize_load_method(const std::string& load_me
 }
 
 bool JuiceAgent::Loader::load_builtin(jvmtiEnv* jvmti, const std::string& load_method) {
-    // Extract JuiceAgent API to temp file
+    // Extract JuiceAgent Bridge to temp file
     std::string hash =
-        JuiceAgent::Resource::juiceagent_api_bytes_sha256;
+        JuiceAgent::Resource::juiceagent_bridge_bytes_sha256;
 
     std::string file_name =
         hash.substr(0, 8) + "_" +
-        JuiceAgent::Resource::juiceagent_api_bytes_name;
+        JuiceAgent::Resource::juiceagent_bridge_bytes_name;
 
-    std::string juiceagent_api_path =
+    std::string juiceagent_bridge_path =
         JuiceAgent::Utils::File::write_to_tempfile(
-            JuiceAgent::Resource::juiceagent_api_bytes,
-            JuiceAgent::Resource::juiceagent_api_bytes_len,
+            JuiceAgent::Resource::juiceagent_bridge_bytes,
+            JuiceAgent::Resource::juiceagent_bridge_bytes_len,
             file_name
         );
 
-    if (juiceagent_api_path.empty()) {
-        spdlog::error("Failed to write the embedded JuiceAgent API jar to a temporary file!");
+    if (juiceagent_bridge_path.empty()) {
+        spdlog::error("Failed to write the embedded JuiceAgent Bridge jar to a temporary file!");
         return false;
     }
 
     // Debug
-    spdlog::debug("JuiceAgent API path: {}", juiceagent_api_path);
-    spdlog::debug("JuiceAgent API size: {}", JuiceAgent::Resource::juiceagent_api_bytes_len);
-    spdlog::debug("JuiceAgent API sha256: {}", JuiceAgent::Resource::juiceagent_api_bytes_sha256);
+    spdlog::debug("JuiceAgent Bridge path: {}", juiceagent_bridge_path);
+    spdlog::debug("JuiceAgent Bridge size: {}", JuiceAgent::Resource::juiceagent_bridge_bytes_len);
+    spdlog::debug("JuiceAgent Bridge sha256: {}", JuiceAgent::Resource::juiceagent_bridge_bytes_sha256);
 
-    // Load JuiceAgent API
-    const jvmtiError status = add_to_class_loader_search(jvmti, juiceagent_api_path, load_method);
+    // Load JuiceAgent Bridge
+    const jvmtiError status = add_to_class_loader_search(jvmti, juiceagent_bridge_path, load_method);
     if (status != JVMTI_ERROR_NONE) {
-        spdlog::error("Failed to add JuiceAgent API via {}! code: {}", load_method, static_cast<int>(status));
+        spdlog::error("Failed to add JuiceAgent Bridge via {}! code: {}", load_method, static_cast<int>(status));
         return false;
     }
 
-    spdlog::info("JuiceAgent API loaded via {}", load_method);
+    spdlog::info("JuiceAgent Bridge loaded via {}", load_method);
 
     return true;
 }

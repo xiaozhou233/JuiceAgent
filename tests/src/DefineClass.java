@@ -1,4 +1,4 @@
-import cn.xiaozhou233.juiceagent.api.JuiceAgent;
+import cn.xiaozhou233.juiceagent.bridge.JuiceAgent;
 
 public class DefineClass {
     public static void main(String[] args) {

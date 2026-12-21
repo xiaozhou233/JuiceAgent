@@ -50,7 +50,7 @@ JuiceAgent 是一个基于 JVMTI 的高级注入框架，用于运行时 JAR 加
   - [项目结构](#项目结构)
   - [快速开始](#快速开始)
   - [Linux 支持](#linux-支持)
-  - [JuiceAgent API](#juiceagent-api)
+  - [JuiceAgent Bridge](#juiceagent-bridge)
   - [示例](#示例)
   - [如何构建](#如何构建)
   - [完整免责声明](#完整免责声明)
@@ -58,7 +58,7 @@ JuiceAgent 是一个基于 JVMTI 的高级注入框架，用于运行时 JAR 加
 
 ## 简介
 
-JuiceAgent 是 [JuiceAgent-API](https://github.com/xiaozhou233/JuiceAgent-API) 的原生实现。它可以将外部 JAR 加载到正在运行的 JVM 中、调用指定的入口类/方法，并重新定义或重变换已加载的类——全程无需 `-javaagent` 启动参数，即使 `DisableAttachMechanism=true` 也能工作。
+JuiceAgent 是 [JuiceAgent-Bridge](https://github.com/xiaozhou233/JuiceAgent-Bridge) 的原生实现。它可以将外部 JAR 加载到正在运行的 JVM 中、调用指定的入口类/方法，并重新定义或重变换已加载的类——全程无需 `-javaagent` 启动参数，即使 `DisableAttachMechanism=true` 也能工作。
 
 使用 JuiceAgent 可以做到：
 
@@ -73,11 +73,11 @@ JuiceAgent 是 [JuiceAgent-API](https://github.com/xiaozhou233/JuiceAgent-API) �
 ## 工作原理
 
 1. `injector.exe`（或通过 JNI 调用 `libinject.dll`）将 `libloader.dll` 反射注入到目标 JVM 进程。
-2. `libloader.dll` 附加到 JVM，读取 `config.toml`，解出内嵌的 `JuiceAgent-API` jar 并将其加入系统类加载器的搜索路径。
+2. `libloader.dll` 附加到 JVM，读取 `config.toml`，解出内嵌的 `JuiceAgent-Bridge` jar 并将其加入系统类加载器的搜索路径。
 3. 加载器引导 agent：加载 `libagent.dll` 并初始化 JVMTI agent（`JuiceAgent::Agent`）。
 4. agent 注册 JVMTI 回调并启动配置的模块（例如 `JarLoader`），加载目标 JAR 并调用入口类/方法。
 
-`JuiceAgent-API` jar 内嵌于原生二进制中，无需单独下载。
+`JuiceAgent-Bridge` jar 内嵌于原生二进制中，无需单独下载。
 
 Linux 上的流程与此相同，只有注入这一步不同。注入器通过 `ptrace` 附加到目标进程，保存线程状态，发起一次远程 `dlopen` 让 JVM 在自身进程内加载 `libloader.so`（无需 `LD_PRELOAD`，也无需 `-javaagent`）。随后 `libloader.so` 从 ELF constructor 启动，解析运行时目录（`JuiceAgent_ConfigPath`，默认 `$HOME/.juiceagent`），之后与 Windows 加载器完全一致地驱动 agent。详见 [Linux 支持](#linux-支持)。
 
@@ -95,8 +95,8 @@ Linux 上的流程与此相同，只有注入这一步不同。注入器通过 `
 
 ## 项目结构
 
-- `src/libloader` — `libloader.dll`（Windows）/ `libloader.so`（Linux）。注入到目标 JVM，附加 JVM、解析 `config.toml`、注入内嵌的 `JuiceAgent-API` 并引导 agent。
-- `src/libagent` — `libagent.dll`（Windows）/ `libagent.so`（Linux）。JVMTI agent。注册回调（例如 `ClassFileLoadHook`）并实现 `JuiceAgent-API` 的原生侧。
+- `src/libloader` — `libloader.dll`（Windows）/ `libloader.so`（Linux）。注入到目标 JVM，附加 JVM、解析 `config.toml`、注入内嵌的 `JuiceAgent-Bridge` 并引导 agent。
+- `src/libagent` — `libagent.dll`（Windows）/ `libagent.so`（Linux）。JVMTI agent。注册回调（例如 `ClassFileLoadHook`）并实现 `JuiceAgent-Bridge` 的原生侧。
 - `src/injector` — `injector.exe`（Windows）/ `injector`（Linux）。命令行驱动，将加载器注入到目标进程。
 - `src/libinject` — `libinject.dll`（仅 Windows）。反射式 DLL 注入器，导出原生 `inject` 函数并提供 JNI 绑定（`cn.xiaozhou233.juiceagent.injector.InjectorNative`）。
 
@@ -244,9 +244,9 @@ export JuiceAgent_ConfigPath=/opt/juiceagent
 
 > **注意**：Linux 注入器二进制目前尚未开源。本仓库中的 `injector` 目标只是一个占位程序，仅打印提示信息；加载器与 agent 完全开源，可直接从本仓库构建。
 
-## JuiceAgent API
+## JuiceAgent Bridge
 
-以下原生函数通过 `cn.xiaozhou233.juiceagent.api.JuiceAgent` 类暴露给 Java（Java API 定义见 [JuiceAgent-API](https://github.com/xiaozhou233/JuiceAgent-API) 项目）：
+以下原生函数通过 `cn.xiaozhou233.juiceagent.bridge.JuiceAgent` 类暴露给 Java（Java API 定义见 [JuiceAgent-Bridge](https://github.com/xiaozhou233/JuiceAgent-Bridge) 项目）：
 
 - `init(String runtimeDir)` — 从 Java 初始化 agent
 - `addToBootstrapClassLoaderSearch(String jarPath)`

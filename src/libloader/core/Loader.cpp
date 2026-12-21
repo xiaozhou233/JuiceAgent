@@ -92,7 +92,7 @@ void JuiceAgent::Loader::initialize(const char* runtime_dir, JNIEnv* env, jvmtiE
     const std::string jar_loader_mode = cfg.get<std::string>("JarLoader.Mode", "");
 
     if(jar_loader_mode == "BuiltIn") {
-        const char* bootstrap_class = "cn/xiaozhou233/juiceagent/api/JuiceAgentBootstrap";
+        const char* bootstrap_class = "cn/xiaozhou233/juiceagent/bridge/JuiceAgentBootstrap";
         const char* method_name = "start";
 
         JuiceAgent::Utils::Serializer ser;

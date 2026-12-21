@@ -57,9 +57,9 @@ if (( java_major >= 22 )); then
 fi
 
 # --- Locate the JuiceAgent API jar -----------------------------------------
-api_jar="$(find "$tests_dir/lib" -maxdepth 1 -name 'JuiceAgent-API-*.jar' -print -quit)"
+api_jar="$(find "$tests_dir/lib" -maxdepth 1 -name 'JuiceAgent-Bridge-*.jar' -print -quit)"
 if [[ -z "$api_jar" ]]; then
-    echo "JuiceAgent API jar not found under tests/lib." >&2
+    echo "JuiceAgent Bridge jar not found under tests/lib." >&2
     exit 1
 fi
 

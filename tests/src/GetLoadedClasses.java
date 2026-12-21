@@ -1,4 +1,4 @@
-import cn.xiaozhou233.juiceagent.api.JuiceAgent;
+import cn.xiaozhou233.juiceagent.bridge.JuiceAgent;
 
 import java.util.Arrays;
 

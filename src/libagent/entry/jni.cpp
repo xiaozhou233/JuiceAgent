@@ -4,7 +4,7 @@
 #include <jni_common.hpp>
 
 // This function is called by Java to initialize the agent.
-JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_api_JuiceAgent_init
+JNIEXPORT jboolean JNICALL Java_cn_xiaozhou233_juiceagent_bridge_JuiceAgent_init
   (JNIEnv *env, jclass , jstring j_runtime_dir) {
 
     // Get runtime directory

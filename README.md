@@ -53,7 +53,7 @@ Welcome to join our QQ/Discord group for more information and support:
   - [Project Structure](#project-structure)
   - [Quick Start](#quick-start)
   - [Linux Support](#linux-support)
-  - [JuiceAgent API](#juiceagent-api)
+  - [JuiceAgent Bridge](#juiceagent-bridge)
   - [Examples](#examples)
   - [How To Build](#how-to-build)
   - [Full Disclaimer](#full-disclaimer)
@@ -61,7 +61,7 @@ Welcome to join our QQ/Discord group for more information and support:
 
 ## Introduction
 
-JuiceAgent is the native implementation of the [JuiceAgent-API](https://github.com/xiaozhou233/JuiceAgent-API). It loads external JARs into a running JVM, invokes a specified entry class/method, and redefines or retransforms already-loaded classes — all without a `-javaagent` startup flag and even when `DisableAttachMechanism=true`.
+JuiceAgent is the native implementation of the [JuiceAgent-Bridge](https://github.com/xiaozhou233/JuiceAgent-Bridge). It loads external JARs into a running JVM, invokes a specified entry class/method, and redefines or retransforms already-loaded classes — all without a `-javaagent` startup flag and even when `DisableAttachMechanism=true`.
 
 With JuiceAgent, developers can:
 
@@ -76,11 +76,11 @@ With JuiceAgent, developers can:
 ## How It Works
 
 1. `injector.exe` (or `libinject.dll` via JNI) reflectively injects `libloader.dll` into the target JVM process.
-2. `libloader.dll` attaches to the JVM, reads `config.toml`, extracts the embedded `JuiceAgent-API` jar, and adds it to the system class loader search path.
+2. `libloader.dll` attaches to the JVM, reads `config.toml`, extracts the embedded `JuiceAgent-Bridge` jar, and adds it to the system class loader search path.
 3. The loader bootstraps the agent: it loads `libagent.dll` and initializes the JVMTI agent (`JuiceAgent::Agent`).
 4. The agent registers JVMTI callbacks and starts the configured modules (e.g. `JarLoader`), which loads the target JAR and invokes the entry class/method.
 
-The `JuiceAgent-API` jar is embedded in the native binaries, so no separate download is required.
+The `JuiceAgent-Bridge` jar is embedded in the native binaries, so no separate download is required.
 
 On Linux the pipeline is the same, only the injection step changes. The injector
 attaches to the target process with `ptrace`, saves its registers, and performs a
@@ -104,8 +104,8 @@ and drives the agent exactly like the Windows loader. See
 
 ## Project Structure
 
-- `src/libloader` — `libloader.dll` (Windows) / `libloader.so` (Linux). Injected into the target JVM. Attaches to the JVM, parses `config.toml`, injects the embedded `JuiceAgent-API`, and bootstraps the agent.
-- `src/libagent` — `libagent.dll` (Windows) / `libagent.so` (Linux). The JVMTI agent. Registers callbacks (e.g. `ClassFileLoadHook`) and implements the native side of `JuiceAgent-API`.
+- `src/libloader` — `libloader.dll` (Windows) / `libloader.so` (Linux). Injected into the target JVM. Attaches to the JVM, parses `config.toml`, injects the embedded `JuiceAgent-Bridge`, and bootstraps the agent.
+- `src/libagent` — `libagent.dll` (Windows) / `libagent.so` (Linux). The JVMTI agent. Registers callbacks (e.g. `ClassFileLoadHook`) and implements the native side of `JuiceAgent-Bridge`.
 - `src/injector` — `injector.exe` (Windows) / `injector` (Linux). Command-line driver that loads the loader into the target process.
 - `src/libinject` — `libinject.dll` (Windows only). Reflective DLL injector. Exposes a native `inject` function and JNI bindings (`cn.xiaozhou233.juiceagent.injector.InjectorNative`).
 
@@ -269,9 +269,9 @@ export JuiceAgent_ConfigPath=/opt/juiceagent
 > target in this repository is a placeholder that only prints a notice; the
 > loader and the agent are fully open source and build from this tree.
 
-## JuiceAgent API
+## JuiceAgent Bridge
 
-The following native functions are exposed to Java through the `cn.xiaozhou233.juiceagent.api.JuiceAgent` class (see the [JuiceAgent-API](https://github.com/xiaozhou233/JuiceAgent-API) project for the Java API definition):
+The following native functions are exposed to Java through the `cn.xiaozhou233.juiceagent.bridge.JuiceAgent` class (see the [JuiceAgent-Bridge](https://github.com/xiaozhou233/JuiceAgent-Bridge) project for the Java API definition):
 
 - `init(String runtimeDir)` — initialize the agent from Java
 - `addToBootstrapClassLoaderSearch(String jarPath)`

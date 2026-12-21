@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-set "API_JAR=payload\JuiceAgent-API-1.5.0+build.1.jar"
+set "BRIDGE_JAR=payload\JuiceAgent-Bridge-1.5.1.jar"
 set "PAYLOAD_JAR=payload.jar"
 set "TARGET_JAR=target.jar"
 
@@ -30,7 +30,7 @@ copy /y "%OUT_NT%\new_target.class" "%NEW_TARGET_CLASS%"
 if errorlevel 1 goto :error
 
 echo === Compiling payload ===
-javac -encoding UTF-8 --release 8 -cp "%API_JAR%" -d "%OUT_PL%" payload\payload.java
+javac -encoding UTF-8 --release 8 -cp "%BRIDGE_JAR%" -d "%OUT_PL%" payload\payload.java
 if errorlevel 1 goto :error
 
 echo === Compiling target ===
