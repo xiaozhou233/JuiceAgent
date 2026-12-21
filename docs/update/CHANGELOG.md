@@ -6,6 +6,28 @@ This file records notable changes to JuiceAgent. For older releases, see [GitHub
 
 ## 中文
 
+### [5.1.1] - 2026-12-22
+
+#### ⚠️ 破坏性变更
+
+- Java API 由 JuiceAgent-API 迁移到 JuiceAgent-Bridge：包名由 `cn.xiaozhou233.juiceagent.api` 改为 `cn.xiaozhou233.juiceagent.bridge`，JNI 入口符号同步重命名；内嵌 jar 升级为 `JuiceAgent-Bridge-1.5.1.jar`。
+
+#### 🐛 修复
+
+- 修复 `BuiltIn` 模式初始化失败：libloader 现在会把解压后的 Bridge jar 路径作为 `JuiceAgentAPIJarPath` 传给 `JuiceAgentBootstrap.start()`，满足 Bridge 1.5.1 的 `BootstrapConfig` 校验。
+
+#### ✨ 示例
+
+- 重新设计 Windows 示例集合：`load-jar`、`inject-from-java`、`retransform-class`、`bridge-api`。示例仅提交源码与脚本，`build.bat` 负责编译 JAR 并从 `build/bin` 复制原生二进制，构建产物由 `.gitignore` 忽略。
+
+#### 🔧 内部改动
+
+- libagent 的 JNI 符号与 JarLoader 模块迁移到 `bridge` 包并重新生成 JNI 头文件；tests / tools 统一切换到 `JuiceAgent-Bridge-1.5.1.jar`。
+
+#### 📝 文档
+
+- README（中/英）、`QuickStartForAgents.md`、`AGENTS.md`、`docs/config.md`、`docs/advanced.md` 更新为 JuiceAgent-Bridge 命名；README 示例列表同步为新示例。
+
 ### [5.1.0] - 2026-12-13
 
 #### ✨ 新功能
@@ -90,6 +112,28 @@ This file records notable changes to JuiceAgent. For older releases, see [GitHub
 - 新增 `docs/Inject.md`；修正文档路径。
 
 ## English
+
+### [5.1.1] - 2026-12-22
+
+#### ⚠️ Breaking Changes
+
+- Migrate the Java API from JuiceAgent-API to JuiceAgent-Bridge: the package changed from `cn.xiaozhou233.juiceagent.api` to `cn.xiaozhou233.juiceagent.bridge`, JNI entry symbols were renamed accordingly, and the embedded jar is now `JuiceAgent-Bridge-1.5.1.jar`.
+
+#### 🐛 Fixes
+
+- Fix `BuiltIn` mode initialization failure: libloader now passes the extracted Bridge jar path as `JuiceAgentAPIJarPath` to `JuiceAgentBootstrap.start()`, satisfying Bridge 1.5.1's `BootstrapConfig` validation.
+
+#### ✨ Examples
+
+- Redesign the Windows example collection: `load-jar`, `inject-from-java`, `retransform-class` and `bridge-api`. Only source and scripts are committed; `build.bat` compiles the JARs and copies native binaries from `build/bin`, and `.gitignore` ignores build outputs.
+
+#### 🔧 Internal
+
+- Migrate libagent JNI symbols and the JarLoader module to the `bridge` package and regenerate the JNI header; switch tests / tools to `JuiceAgent-Bridge-1.5.1.jar`.
+
+#### 📝 Docs
+
+- Update README (EN/ZH), `QuickStartForAgents.md`, `AGENTS.md`, `docs/config.md` and `docs/advanced.md` to the JuiceAgent-Bridge naming; sync the README examples list with the new examples.
 
 ### [5.1.0] - 2026-12-13
 
