@@ -16,6 +16,23 @@
         "cacheVariables": {
           "CMAKE_BUILD_TYPE": "Debug"
         }
+      },{
+        "name": "release-build-minecraft-hook",
+        "generator": "Ninja",
+        "binaryDir": "${sourceDir}/build",
+        "cacheVariables": {
+          "CMAKE_BUILD_TYPE": "Release",
+          "BUILD_MINECRAFT_HOOK": "ON"
+        }
+      },
+      {
+        "name": "debug-build-minecraft-hook",
+        "generator": "Ninja",
+        "binaryDir": "${sourceDir}/build",
+        "cacheVariables": {
+          "CMAKE_BUILD_TYPE": "Debug",
+          "BUILD_MINECRAFT_HOOK": "ON"
+        }
       }
     ]
   }

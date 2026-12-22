@@ -1,3 +1,5 @@
+option(BUILD_MINECRAFT_HOOK "Build Minecraft Hook" OFF)
+
 file(GLOB_RECURSE loader_sources CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/core/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/core/*.c
@@ -6,10 +8,18 @@ file(GLOB_RECURSE loader_sources CONFIGURE_DEPENDS
 if (WIN32)
     message(STATUS "Detected System: Windows")
 
-    file(GLOB_RECURSE windows_sources CONFIGURE_DEPENDS
-        ${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/*.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/*.c
-    )
+    if(BUILD_MINECRAFT_HOOK)
+        file(GLOB_RECURSE windows_sources CONFIGURE_DEPENDS
+            ${CMAKE_CURRENT_SOURCE_DIR}/platform/windows-minecraft-hook/*.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/platform/windows-minecraft-hook/*.c
+        )
+    else()
+        file(GLOB_RECURSE windows_sources CONFIGURE_DEPENDS
+            ${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/*.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/*.c
+        )
+    endif()
+    
 
     list(APPEND loader_sources ${windows_sources})
 else()
